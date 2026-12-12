@@ -26,7 +26,7 @@ import { Text } from "@earendil-works/pi-tui";
 import { Type } from "@sinclair/typebox";
 import type { MemoryDatabase } from "../igorpi-memory/index.js";
 import { executeCtxBash, type CtxBashArgs } from "./tools/ctx-bash.js";
-import { executeCtxRead, type CtxReadArgs } from "./tools/ctx-read.js";
+import { executeCtxRead, readImageAsContent, type CtxReadArgs } from "./tools/ctx-read.js";
 import { executeCtxSearch, type CtxSearchArgs } from "./tools/ctx-search.js";
 
 /** Подсказка для разворачивания результата */
@@ -214,7 +214,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "read",
     label: "read",
-    description: "Read file contents with context preservation. Supports offset/limit for large files. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search with 'id:<number>' to get full output.",
+    description: "Read file contents with context preservation. Supports text files and images (jpg, png, gif, webp) — images are sent as attachments when the model supports image input. For text files, use offset/limit for large files. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search with 'id:<number>' to get full output.",
     promptSnippet: "Read file with context preservation",
     parameters: Type.Object({
       path: Type.String(),
@@ -232,6 +232,11 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
     
     execute: async (toolCallId, params, signal, onUpdate, ctx) => {
       try {
+        // Images first: detect by magic bytes, return image content blocks
+        const imageContent = await readImageAsContent(params.path, (ctx as any)?.model);
+        if (imageContent) {
+          return { content: imageContent as any, details: {} };
+        }
         const result = await executeCtxRead(
           { path: params.path, offset: params.offset, limit: params.limit } as CtxReadArgs,
           memoryDb

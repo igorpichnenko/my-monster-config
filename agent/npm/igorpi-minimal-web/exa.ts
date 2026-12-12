@@ -1,6 +1,7 @@
 /* exa.ts */
 
 import { activityMonitor } from "./activity.js";
+import { bingSearch } from "./bing.js";
 
 export interface SearchResult {
 	title: string;
@@ -11,6 +12,7 @@ export interface SearchResult {
 export interface SearchResponse {
 	answer: string;
 	results: SearchResult[];
+	provider?: "exa" | "bing";
 }
 
 export interface SearchOptions {
@@ -20,7 +22,8 @@ export interface SearchOptions {
 	signal?: AbortSignal;
 }
 
-const EXA_MCP_URL = "https://mcp.exa.ai/mcp";
+// Можно переопределить через env (например, для тестов фоллбэка: EXA_MCP_URL=http://127.0.0.1:9)
+const EXA_MCP_URL = process.env.EXA_MCP_URL || "https://mcp.exa.ai/mcp";
 
 export type McpParsedResult = { title: string; url: string; content: string };
 
@@ -97,6 +100,11 @@ async function callExaMcpSingle(
 
 		if (!response.ok) {
 			const errorText = await response.text();
+			if (response.status === 403 && /cloudflare|Attention Required|you have been blocked/i.test(errorText)) {
+				throw new Error(
+					`Exa MCP error 403: IP заблокирован Cloudflare (включи VPN или прокси)`,
+				);
+			}
 			throw new Error(`Exa MCP error ${response.status}: ${errorText.slice(0, 300)}`);
 		}
 
@@ -296,6 +304,56 @@ function buildMcpQuery(query: string, options: SearchOptions): string {
 }
 
 export async function search(
+	query: string,
+	options: SearchOptions = {},
+): Promise<SearchResponse> {
+	// ✅ Ранняя проверка abort
+	if (options.signal?.aborted) {
+		throw new Error("Operation aborted");
+	}
+
+	// Пробуем Exa, при сбое — фоллбэк на Bing (без ключей)
+	try {
+		return { ...(await exaSearch(query, options)), provider: "exa" as const };
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		// При отмене пользователем фоллбэк не делаем
+		if (/abort/i.test(message)) {
+			throw err;
+		}
+
+		try {
+			const { results: bingResults } = await bingSearch(query, {
+				numResults: options.numResults,
+				signal: options.signal,
+			});
+			if (bingResults.length === 0) {
+				throw new Error("Bing returned no results");
+			}
+			return {
+				answer: bingResults
+					.map(
+						(r, i) =>
+							`${r.snippet || r.title}\nSource: ${r.title || `Source ${i + 1}`} (${r.url})`,
+					)
+					.join("\n\n"),
+				results: bingResults.map((r, i) => ({
+					title: r.title || `Source ${i + 1}`,
+					url: r.url,
+					snippet: r.snippet.slice(0, 200),
+				})),
+				provider: "bing" as const,
+			};
+		} catch (bingErr) {
+			const bingMessage = bingErr instanceof Error ? bingErr.message : String(bingErr);
+			throw new Error(
+				`Поиск не сработал. Exa: ${message}. Bing fallback: ${bingMessage}`,
+			);
+		}
+	}
+}
+
+async function exaSearch(
 	query: string,
 	options: SearchOptions = {},
 ): Promise<SearchResponse> {

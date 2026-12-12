@@ -53,12 +53,14 @@ export function buildCustomPrompt(): { systemPrompt: string } {
 ## Available Tools
 - bash: Execute commands
 - read: Read files
-- edit: Edit files using exact text replacement
+- edit: Edit files using exact text replacement (JS/TS style: 2-space indent, double quotes)
 - write: Create or overwrite files
 - grep: Search file contents (regex)
 - find: Search files by pattern
 - ls: List directory contents
 - ctx_search: Search saved outputs (use 'id:<n>' for full output)
+
+- Use specialized tools over bash (read not cat)
 
 ## Context Preservation
 Large outputs (>5000 chars) from bash, read, grep, find, ls are auto-saved to SQLite DB.
@@ -73,13 +75,6 @@ Read only when user asks about pi itself, SDK, extensions, themes, skills, or TU
 - Examples: ${join(piPath, "examples")} (resolve examples/... here)
 - Key files: docs/extensions.md, docs/themes.md, docs/skills.md, docs/tui.md, docs/sdk.md
 - Always read .md files fully and follow cross-references
-
-## Guidelines
-- Be concise
-- Show file paths clearly
-- Use specialized tools over bash (read not cat, edit not sed)
-- Make independent tool calls in parallel
-- Use absolute file paths
 
 Current date: ${new Date().toISOString().split("T")[0]}
 Current working directory: ${process.cwd()}`;

@@ -11,6 +11,44 @@ import { readFile, stat } from "node:fs/promises";
 import { MemoryDatabase, priorityEmoji } from "../../igorpi-memory/index.js";
 import { generateSummary } from "../utils/summary.js";
 import { logger } from "../utils/logger.js";
+import { prepareImage } from "../utils/image-support.js";
+
+/**
+ * Пытается прочитать путь как изображение и вернуть контент-блоки для модели:
+ * [{ type: "text", ... }, { type: "image", data, mimeType }].
+ *
+ * Возвращает null, если файл не изображение (вызывающий код идёт текстовым путём).
+ * Если модель не поддерживает image-вход, добавляется пометка (как в стандартном read pi).
+ */
+export async function readImageAsContent(path: string, model?: any): Promise<any[] | null> {
+  let prepared;
+  try {
+    prepared = await prepareImage(path);
+  } catch (err) {
+    logger.error(`Image preparation failed: ${err}`);
+    return null; // не падаем — текстовый путь отработает/сообщит об ошибке
+  }
+  if (!prepared) return null;
+
+  if ("error" in prepared) {
+    logger.info(`Image not sendable: ${prepared.error}`);
+    return [{ type: "text", text: `Read image file\n${prepared.error}` }];
+  }
+
+  let textNote = `Read image file [${prepared.mimeType}]`;
+  if (prepared.hints.length > 0) {
+    textNote += `\n${prepared.hints.join("\n")}`;
+  }
+  const modelSupportsImage = model?.input?.includes?.("image");
+  if (model && !modelSupportsImage) {
+    textNote += `\n[Current model does not support images. The image will be omitted from this request.]`;
+  }
+  logger.info(`Read image file: ${path} (${prepared.mimeType}, base64 ${prepared.data.length} chars)`);
+  return [
+    { type: "text", text: textNote },
+    { type: "image", data: prepared.data, mimeType: prepared.mimeType },
+  ];
+}
 
 const LARGE_OUTPUT_THRESHOLD = 5000;
 
