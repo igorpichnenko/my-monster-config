@@ -27,8 +27,9 @@
   },
   "dependencies": {
     "@mozilla/readability": "*",
+    "iconv-lite": "^0.7.3",
     "linkedom": "*",
-    "turndown": "*",
-    "p-limit": "*"
+    "p-limit": "*",
+    "turndown": "*"
   }
 }

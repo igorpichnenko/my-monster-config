@@ -27,6 +27,9 @@ agent/subagents.json
 *.swp
 *.swo
 *~
+agent/mcp-cache.json
+agent/mcp-last-seen-version.json
+agent/models512.json
 
 # === OS-specific ===
 .DS_Store

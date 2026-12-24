@@ -9,6 +9,7 @@
     "igorpi-loop-police": "file:igorpi-loop-police",
     "igorpi-memory": "file:igorpi-memory",
     "igorpi-minimal-web": "file:igorpi-minimal-web",
-    "igorpi-subagents": "file:igorpi-subagents"
+    "igorpi-subagents": "file:igorpi-subagents",
+    "pi-mcp-adapter": "^7.0.1"
   }
 }

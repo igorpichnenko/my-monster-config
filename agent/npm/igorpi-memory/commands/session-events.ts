@@ -60,6 +60,21 @@ export function registerSessionEvents(
     }
   });
 
+  // v17: Автоматическое извлечение фактов после каждого agent loop.
+  // Дедуп внутри SessionMemory (savedFactHashes) — повторные сканы не плодят записи.
+  pi.on("agent_end", async (event: any) => {
+    try {
+      if (sessionMemory && Array.isArray(event?.messages) && event.messages.length > 0) {
+        const saved = sessionMemory.extractAndSaveFacts(event.messages);
+        if (saved > 0) {
+          console.log(`[igorpi-memory] 🧠 Extracted ${saved} session facts`);
+        }
+      }
+    } catch (err) {
+      console.error(`[igorpi-memory] ❌ Fact extraction failed:`, err);
+    }
+  });
+
   pi.on("session_shutdown", async () => {
     if (memoryDb) {
       try { memoryDb.close(); } catch (err) { console.error(`[igorpi-memory] ❌ Failed to close DB:`, err); }

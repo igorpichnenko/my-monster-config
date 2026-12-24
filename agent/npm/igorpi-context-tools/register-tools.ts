@@ -28,6 +28,7 @@ import type { MemoryDatabase } from "../igorpi-memory/index.js";
 import { executeCtxBash, type CtxBashArgs } from "./tools/ctx-bash.js";
 import { executeCtxRead, readImageAsContent, type CtxReadArgs } from "./tools/ctx-read.js";
 import { executeCtxSearch, type CtxSearchArgs } from "./tools/ctx-search.js";
+import { getFastToolsSync, buildGrepCommand, buildFindCommand } from "./utils/fast-tools.js";
 
 /** Подсказка для разворачивания результата */
 const EXPAND_HINT = " (Ctrl+O to expand)";
@@ -182,7 +183,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "bash",
     label: "bash",
-    description: "Execute bash command with context preservation. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search to find details later.",
+    description: "Execute bash command.",
     promptSnippet: "Execute bash with context preservation",
     parameters: Type.Object({
       command: Type.String(),
@@ -201,7 +202,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
       try {
         const result = await executeCtxBash(
           { command: params.command, cwd: process.cwd() } as CtxBashArgs,
-          memoryDb
+          memoryDb,
+          signal
         );
         return { content: [{ type: "text" as const, text: result }], details: {} };
       } catch (err) {
@@ -214,7 +216,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "read",
     label: "read",
-    description: "Read file contents with context preservation. Supports text files and images (jpg, png, gif, webp) — images are sent as attachments when the model supports image input. For text files, use offset/limit for large files. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search with 'id:<number>' to get full output.",
+    description: "Read file contents. Supports images (jpg, png, gif, webp). Use offset/limit for large files.",
     promptSnippet: "Read file with context preservation",
     parameters: Type.Object({
       path: Type.String(),
@@ -252,7 +254,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "grep",
     label: "grep",
-    description: "Search for pattern in files with context preservation. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search to find details later.",
+    description: "Search for pattern in files.",
     promptSnippet: "Search files with context preservation",
     parameters: Type.Object({
       pattern: Type.String(),
@@ -273,13 +275,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
         const searchPath = params.path || ".";
         const options = params.options || "-rn";
         
-        // v13: Экранируем все пользовательские ввод для защиты от shell injection
-        const safePattern = escapeShellArg(params.pattern);
-        const safePath = escapeShellArg(searchPath);
-        const safeOptions = escapeShellArg(options);
-        
-        // Команда использует экранированные аргументы в одинарных кавычках
-        const command = `grep ${safeOptions} --exclude-dir=.git ${safePattern} ${safePath} 2>/dev/null || true`;
+        // v15: rg если доступен (быстрее, уважает .gitignore)
+        const command = buildGrepCommand(params.pattern, searchPath, options, getFastToolsSync());
         
         const result = await executeCtxBash(
           { command, cwd: process.cwd() } as CtxBashArgs,
@@ -296,7 +293,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "find",
     label: "find",
-    description: "Search for files by pattern with context preservation. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search to find details later.",
+    description: "Search for files by name pattern.",
     promptSnippet: "Find files with context preservation",
     parameters: Type.Object({
       pattern: Type.String(),
@@ -317,12 +314,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
         const searchPath = params.path || ".";
         const limit = params.limit || 1000;
         
-        // v13: Экранируем все пользовательские ввод для защиты от shell injection
-        const safePattern = escapeShellArg(params.pattern);
-        const safePath = escapeShellArg(searchPath);
-        
-        // Команда использует экранированные аргументы в одинарных кавычках
-        const command = `find ${safePath} -not -path '*/.git/*' -name ${safePattern} -type f 2>/dev/null | head -n ${limit}`;
+        // v15: fd если доступен (быстрее, уважает .gitignore)
+        const command = buildFindCommand(params.pattern, searchPath, limit, getFastToolsSync());
         
         const result = await executeCtxBash(
           { command, cwd: process.cwd() } as CtxBashArgs,
@@ -339,7 +332,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "ls",
     label: "ls",
-    description: "List directory contents with context preservation. Large outputs (>5000 chars) are automatically saved to database and replaced with summary. Use ctx_search to find details later.",
+    description: "List directory contents.",
     promptSnippet: "List directory with context preservation",
     parameters: Type.Object({
       path: Type.Optional(Type.String()),
@@ -380,7 +373,7 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
   pi.registerTool(defineTool({
     name: "ctx_search",
     label: "Search Context DB",
-    description: "Search through saved tool outputs and file contents using full-text search (FTS5). Use query 'id:<number>' to get full output by ID.",
+    description: "Full-text search saved outputs and memory. 'id:<n>' returns full output by ID.",
     promptSnippet: "Search saved outputs",
     parameters: Type.Object({
       query: Type.String(),

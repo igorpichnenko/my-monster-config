@@ -5,6 +5,36 @@ import TurndownService from "turndown";
 import pLimit from "p-limit";
 import iconv from "iconv-lite";
 import { activityMonitor } from "./activity.js";
+import { validateUrlWithDns } from "./security.js";
+
+/**
+ * v15: SSRF-safe fetch — ручное следование редиректам с валидацией каждого хопа.
+ * redirect:"follow" позволял публичному URL → 302 → 169.254.169.254/127.0.0.1
+ * обойти всю SSRF-защиту. Плюс DNS-резолвинг против rebinding.
+ */
+const MAX_REDIRECTS = 5;
+async function safeFetch(
+	url: string,
+	init: RequestInit,
+): Promise<Response> {
+	let currentUrl = url;
+	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+		// Базовая + DNS-валидация каждого хопа
+		const validation = await validateUrlWithDns(currentUrl);
+		if (!validation.valid) {
+			throw new Error(`Blocked URL: ${validation.error}`);
+		}
+		const response = await fetch(currentUrl, { ...init, redirect: "manual" });
+		if ([301, 302, 303, 307, 308].includes(response.status)) {
+			const location = response.headers.get("location");
+			if (!location) return response;
+			currentUrl = new URL(location, currentUrl).toString();
+			continue;
+		}
+		return response;
+	}
+	throw new Error("Too many redirects");
+}
 
 const DEFAULT_TIMEOUT_MS = 30000;
 const CONCURRENT_LIMIT = 3;
@@ -326,7 +356,7 @@ async function extractViaHttp(
 	}
 
 	try {
-		const response = await fetch(url, {
+		const response = await safeFetch(url, {
 			signal: controller.signal,
 			headers: {
 				"User-Agent":
@@ -341,7 +371,6 @@ async function extractViaHttp(
 				"Sec-Fetch-User": "?1",
 				"Upgrade-Insecure-Requests": "1",
 			},
-			redirect: "follow", // ✅ Явно разрешаем редиректы
 		});
 
 		if (!response.ok) {

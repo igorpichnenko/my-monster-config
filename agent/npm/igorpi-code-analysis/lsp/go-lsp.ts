@@ -5,8 +5,10 @@
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
 import { log } from "../lib/logger.js";
+import { findTool } from "../lib/tool-paths.js";
 
 export interface GoDiagnostic {
   filePath: string;
@@ -143,21 +145,11 @@ export class GoLanguageServer {
   }
 
   private findGopls(): string {
-    const paths = [
-      process.env.GOPATH ? `${process.env.GOPATH}/bin/gopls` : "",
-      `${process.env.HOME}/go/bin/gopls`,
-      "/usr/local/bin/gopls",
-      "/usr/bin/gopls",
-    ];
-    for (const path of paths) {
-      if (path && existsSync(path)) return path;
-    }
-    try {
-      const { execSync } = require("node:child_process");
-      const result = execSync("which gopls", { encoding: "utf-8" }).trim();
-      if (existsSync(result)) return result;
-    } catch {}
-    return "";
+    // v1.1: портативный поиск + GOPATH/bin и ~/go/bin приоритетом
+    const extraDirs: string[] = [];
+    if (process.env.GOPATH) extraDirs.push(join(process.env.GOPATH, "bin", "gopls"));
+    extraDirs.push(join(homedir(), "go", "bin", "gopls"));
+    return findTool("gopls", extraDirs) ?? "";
   }
 
   private sendRequest(method: string, params: any): Promise<any> {

@@ -43,6 +43,23 @@ const MAX_FACT_LENGTH = 500;
 /** Минимальная длина факта (символы) */
 const MIN_FACT_LENGTH = 20;
 
+/**
+ * v17: JS \b — ASCII-only, поэтому паттерны с кириллицей (\bважно\b) никогда
+ * не матчили. Заменяем \b на Unicode-осведомлённые границы.
+ */
+const UNICODE_B_BEFORE = "(?:^|[^\\p{L}\\p{N}_.])";
+const UNICODE_B_AFTER = "(?:$|[^\\p{L}\\p{N}_.])";
+function fixWordBoundaries(pattern: RegExp): RegExp {
+  const src = pattern.source
+    .replaceAll("\\b(", UNICODE_B_BEFORE + "(")
+    .replaceAll(")\\b", ")" + UNICODE_B_AFTER);
+  return new RegExp(src, pattern.flags.includes("u") ? pattern.flags : pattern.flags + "u");
+}
+
+const FIXED_FACT_PATTERNS: Record<string, RegExp[]> = Object.fromEntries(
+  Object.entries(FACT_PATTERNS).map(([k, pats]) => [k, pats.map(fixWordBoundaries)]
+));
+
 export class SessionMemory {
   /** Хэш уже сохранённых фактов в текущей сессии (для избежания дубликатов) */
   private savedFactHashes = new Set<string>();
@@ -168,7 +185,7 @@ setProjectPath(projectPath: string): void {
         continue;
       }
       
-      for (const [type, patterns] of Object.entries(FACT_PATTERNS)) {
+      for (const [type, patterns] of Object.entries(FIXED_FACT_PATTERNS)) {
         for (const pattern of patterns) {
           if (pattern.test(trimmed)) {
             facts.push({ type, content: trimmed });

@@ -167,8 +167,16 @@ export async function validateUrlWithDns(
 	const parsed = new URL(url);
 	const hostname = parsed.hostname;
 
-	return new Promise((resolve) => {
+	// v15: таймаут DNS — при недоступном резолвере не вешаем запрос намертво,
+	// падаем в fail-open по базовой (синхронной) валидации
+	const DNS_TIMEOUT_MS = 5000;
+
+	const dnsCheck = new Promise<{ valid: boolean; error?: string; resolvedIps?: string[] }>((resolve) => {
+		const timer = setTimeout(() => {
+			resolve({ valid: true, resolvedIps: [] });
+		}, DNS_TIMEOUT_MS);
 		dns.lookup(hostname, { all: true }, (err, addresses) => {
+			clearTimeout(timer);
 			if (err) {
 				resolve({ valid: false, error: `DNS resolution failed: ${err.message}` });
 				return;
@@ -192,6 +200,8 @@ export async function validateUrlWithDns(
 			resolve({ valid: true, resolvedIps: ips });
 		});
 	});
+
+	return dnsCheck;
 }
 
 // ═════════════════════════════════════════════════════════════
