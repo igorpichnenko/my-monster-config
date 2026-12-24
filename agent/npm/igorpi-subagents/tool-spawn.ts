@@ -44,12 +44,12 @@ export function registerSpawnTool(
 			return new Text(theme.fg("success", "✓ done") + theme.fg("dim", " — " + text.split("\n")[0].slice(0, 80)), 0, 0);
 		},
 
-		execute: async (_toolCallId: string, params: any, signal?: AbortSignal) => {
+		execute: async (_toolCallId: string, params: any, signal: AbortSignal | undefined, _onUpdate: any, ctx: any) => {
 			const agentType = params.agent || "general-purpose";
 			try {
 				const { id, record } = await manager.spawnAndWait(
 					pi,
-					undefined as any,
+					ctx,
 					agentType,
 					params.prompt,
 					{
