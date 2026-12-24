@@ -13,6 +13,8 @@ import { spawn } from "node:child_process";
 import { MemoryDatabase, priorityEmoji } from "../../igorpi-memory/index.js";
 import { generateSummary } from "../utils/summary.js";
 import { logger } from "../utils/logger.js";
+import { commandTouchesInternal } from "../utils/internal-paths.js";
+import { recordSave } from "../utils/session-stats.js";
 
 const LARGE_OUTPUT_THRESHOLD = 5000;
 const DEFAULT_TIMEOUT = 30000; // 30 секунд
@@ -150,6 +152,15 @@ export async function executeCtxBash(
     }
     
     logger.info(`Large output (${output.length} chars), saving to DB`);
+
+    // Exclude: команды, обращающиеся к внутреннему коду pi, не сохраняем
+    if (commandTouchesInternal(command)) {
+      logger.info(`Command touches internal pi paths, not saving to DB`);
+      return (
+        output.slice(0, LARGE_OUTPUT_THRESHOLD) +
+        `\n\n[Вывод обрезан — команда обращается к внутреннему коду pi, в БД не сохраняется]`
+      );
+    }
     
     // Генерируем summary и сохраняем в БД
     const summary = generateSummary("bash", output, { command });
@@ -163,6 +174,7 @@ export async function executeCtxBash(
     const emoji = priorityEmoji(saveResult.priority);
     
     if (saveResult.isNew) {
+      recordSave();
       // Новый вывод — сохраняем
       logger.info(`Saved to DB with ID: ${saveResult.id}, priority: ${saveResult.priority}`);
       return (
@@ -171,6 +183,7 @@ export async function executeCtxBash(
         `Используй ctx_search "id:${saveResult.id}" для получения полного вывода или ctx_search "<ключевое слово>" для поиска.`
       );
     } else {
+      recordSave();
       // Дубликат — используем существующий
       logger.info(`Duplicate detected, reusing ID: ${saveResult.id}, priority: ${saveResult.priority}`);
       return (

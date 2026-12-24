@@ -11,6 +11,7 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { createRequire } from "node:module";
 import { registerTools } from "./register-tools.js";
 
 // ============================================================
@@ -22,8 +23,9 @@ export default function(pi: ExtensionAPI) {
   let memoryDb: any = null;
   
   try {
-    // Dynamic import — если igorpi-memory не загружен, catch не бросит
-    // (потому что мы в node_modules, но модуль может отсутствовать в packages)
+    // v15: createRequire — корректный способ require() из ESM-пакета
+    // (голый require сработает только через CJS-шим jiti)
+    const require = createRequire(import.meta.url);
     const pm = require('igorpi-memory');
     if (pm && pm.MemoryDatabase) {
       memoryDb = pm.MemoryDatabase.getInstance();
@@ -41,6 +43,7 @@ export default function(pi: ExtensionAPI) {
   
   // Регистрируем инструменты
   registerTools(pi, memoryDb);
+  contextToolsRegistered = true;
   console.log('[igorpi-context-tools] ✅ Context tools registered (bash, read, grep, find, ls, ctx_search)');
 }
 
@@ -50,3 +53,9 @@ export default function(pi: ExtensionAPI) {
 export function getContextToolNames(): string[] {
   return ["bash", "read", "grep", "find", "ls", "ctx_search"];
 }
+
+/**
+ * Флаг успешной регистрации — используется igorpi-subagents,
+ * чтобы не упоминать ctx_search в промпте, когда инструменты не загружены.
+ */
+export let contextToolsRegistered = false;

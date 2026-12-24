@@ -6,6 +6,8 @@
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
+import { contextToolsRegistered } from "../igorpi-context-tools/index.js";
+import { getSessionSaves } from "../igorpi-context-tools/utils/session-stats.js";
 
 /**
  * Получить путь к pi-coding-agent динамически.
@@ -48,6 +50,11 @@ function getPiCodingAgentPath(): string {
 
 export function buildCustomPrompt(): { systemPrompt: string } {
   const piPath = getPiCodingAgentPath();
+  // v16: секция включается только если инструменты реально что-то сохраняли —
+  // адаптивный промпт без оверхеда на мелких сессиях
+  const contextSection = (contextToolsRegistered && getSessionSaves() > 0)
+    ? `- ctx_search: Search saved outputs (use 'id:<n>' for full output)\n\n- Use specialized tools over bash (read not cat)\n\n## Context Preservation\nLarge outputs (>2000 chars from read, >5000 from bash) are auto-saved to SQLite DB.\nUse ctx_search to retrieve full saved output or search past results.\nMemory contains: decisions, lessons, preferences, architecture notes, API details.\nRepo/tool evidence wins over memory when they conflict.\n`
+    : `- Use specialized tools over bash (read not cat)\n`;
   const customPrompt = `You are an expert coding assistant in pi with persistent memory across sessions.
 
 ## Available Tools
@@ -58,15 +65,7 @@ export function buildCustomPrompt(): { systemPrompt: string } {
 - grep: Search file contents (regex)
 - find: Search files by pattern
 - ls: List directory contents
-- ctx_search: Search saved outputs (use 'id:<n>' for full output)
-
-- Use specialized tools over bash (read not cat)
-
-## Context Preservation
-Large outputs (>5000 chars) from bash, read, grep, find, ls are auto-saved to SQLite DB.
-Use ctx_search to retrieve full saved output or search past results.
-Memory contains: decisions, lessons, preferences, architecture notes, API details.
-Repo/tool evidence wins over memory when they conflict.
+${contextSection}
 
 ## Pi Documentation
 Read only when user asks about pi itself, SDK, extensions, themes, skills, or TUI:

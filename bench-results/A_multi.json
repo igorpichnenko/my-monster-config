@@ -1,0 +1,512 @@
+[
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 16.8,
+    "usage": {
+      "input": 378,
+      "output": 158,
+      "cacheRead": 8030,
+      "cacheWrite": 0
+    },
+    "total_in": 8408,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 16.1,
+    "usage": {
+      "input": 372,
+      "output": 89,
+      "cacheRead": 5161,
+      "cacheWrite": 0
+    },
+    "total_in": 5533,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 17.7,
+    "usage": {
+      "input": 567,
+      "output": 179,
+      "cacheRead": 8227,
+      "cacheWrite": 0
+    },
+    "total_in": 8794,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 22.1,
+    "usage": {
+      "input": 753,
+      "output": 527,
+      "cacheRead": 11800,
+      "cacheWrite": 0
+    },
+    "total_in": 12553,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "39\n\n\u041f\u0435\u0440\u0432\u0430\u044f \u0441\u0442\u0440\u043e\u043a\u0430 \u0441 `return` \u0438 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u0435\u043c \u2265 90 \u2014 \u0438\u043d\u0434\u0435\u043a\u0441 39 (0-based), \u0441\u0442\u0440\u043e\u043a\u0430 `return x * 93 + 7`.",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 20.5,
+    "usage": {
+      "input": 1435,
+      "output": 330,
+      "cacheRead": 8426,
+      "cacheWrite": 0
+    },
+    "total_in": 9861,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "\u041f\u0435\u0440\u0432\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435: \u0444\u0430\u0439\u043b **module_00.js**, \u0441\u0442\u0440\u043e\u043a\u0430 **118**:\n\n```js\nfunction function_0_117(x) { return x * 77 + 0; }\n```\n\n\u0412\u0441\u0435\u0433\u043e \u0432 js-\u0444\u0430\u0439\u043b\u0430\u0445 \u043f\u043e\u0434\u0441\u0442\u0440\u043e\u043a\u0430 `x * 77` \u0432\u0441\u0442\u0440\u0435\u0447\u0430\u0435\u0442\u0441\u044f \u043c\u043d\u043e\u0433\u043e \u0440\u0430\u0437 (\u043f\u0435\u0440\u0432\u044b\u0439 \u0444\u0430\u0439\u043b \u043f\u043e \u0430\u043b\u0444\u0430\u0432\u0438\u0442\u0443 \u2014 module_00.js, \u0443 \u043a\u043e\u0442\u043e\u0440\u043e\u0433\u043e \u043f\u0435\u0440\u0432\u043e\u0435 \u0432\u0445\u043e\u0436\u0434\u0435\u043d\u0438\u0435 \u043d\u0430 \u0441\u0442\u0440\u043e\u043a\u0435 118).",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 20.1,
+    "usage": {
+      "input": 617,
+      "output": 368,
+      "cacheRead": 11400,
+      "cacheWrite": 0
+    },
+    "total_in": 12017,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "\u0412\u0441\u0435\u0433\u043e 137 \u0441\u0442\u0440\u043e\u043a ERROR, \u0438 \u0432\u0441\u0435 \u043e\u043d\u0438 \u043e\u0442 \u043e\u0434\u043d\u043e\u0433\u043e \u0441\u0435\u0440\u0432\u0438\u0441\u0430:\n\n- **svc3 \u2014 137**\n\n\u0414\u0440\u0443\u0433\u0438\u0445 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u0432 \u0441\u0440\u0435\u0434\u0438 ERROR \u043d\u0435\u0442.",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 16.0,
+    "usage": {
+      "input": 364,
+      "output": 84,
+      "cacheRead": 5167,
+      "cacheWrite": 0
+    },
+    "total_in": 5531,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 15.8,
+    "usage": {
+      "input": 372,
+      "output": 67,
+      "cacheRead": 5150,
+      "cacheWrite": 0
+    },
+    "total_in": 5522,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 18.8,
+    "usage": {
+      "input": 589,
+      "output": 269,
+      "cacheRead": 8317,
+      "cacheWrite": 0
+    },
+    "total_in": 8906,
+    "tool_calls": 3,
+    "steps": 3,
+    "answer": "BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 17.1,
+    "usage": {
+      "input": 429,
+      "output": 168,
+      "cacheRead": 5556,
+      "cacheWrite": 0
+    },
+    "total_in": 5985,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "\u0421\u0442\u0440\u043e\u043a\u0430 39 (0-based) \u2014 `return x * 93 + 7` (\u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u044c 93 \u2265 90).",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 20.1,
+    "usage": {
+      "input": 299,
+      "output": 425,
+      "cacheRead": 12106,
+      "cacheWrite": 0
+    },
+    "total_in": 12405,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "**\u0424\u0430\u0439\u043b:** `module_00.js`\n**\u0421\u0442\u0440\u043e\u043a\u0430:** 118\n\n```js\nfunction function_0_117(x) { return x * 77 + 0; }\n```",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 20.8,
+    "usage": {
+      "input": 1275,
+      "output": 361,
+      "cacheRead": 12512,
+      "cacheWrite": 0
+    },
+    "total_in": 13787,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "\u0421\u0442\u0440\u043e\u043a ERROR \u0432 \u043b\u043e\u0433\u0435 \u0432\u0441\u0435\u0433\u043e 137, \u0438 \u0432\u0441\u0435 \u043e\u043d\u0438 \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u0430\u0442 \u043e\u0434\u043d\u043e\u043c\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0443:\n\n- **svc3: 137**\n\n\u041e\u0441\u0442\u0430\u043b\u044c\u043d\u044b\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u044b (svc0\u2013svc2, svc4\u2013svc6) \u043e\u0448\u0438\u0431\u043e\u043a \u043d\u0435 \u0438\u043c\u0435\u044e\u0442 \u2014 \u0442\u043e\u043b\u044c\u043a\u043e INFO.",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 16.0,
+    "usage": {
+      "input": 364,
+      "output": 84,
+      "cacheRead": 5168,
+      "cacheWrite": 0
+    },
+    "total_in": 5532,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 16.2,
+    "usage": {
+      "input": 423,
+      "output": 75,
+      "cacheRead": 5099,
+      "cacheWrite": 0
+    },
+    "total_in": 5522,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 18.5,
+    "usage": {
+      "input": 885,
+      "output": 203,
+      "cacheRead": 8246,
+      "cacheWrite": 0
+    },
+    "total_in": 9131,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 26.0,
+    "usage": {
+      "input": 9003,
+      "output": 479,
+      "cacheRead": 19720,
+      "cacheWrite": 0
+    },
+    "total_in": 28723,
+    "tool_calls": 4,
+    "steps": 4,
+    "answer": "**39**\n\n\u041f\u0435\u0440\u0432\u0430\u044f \u0441\u0442\u0440\u043e\u043a\u0430 \u0441 `return`, \u0433\u0434\u0435 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u044c \u2265 90 \u2014 \u044d\u0442\u043e `return x * 93 + 7` (function_7_19), \u043e\u043d\u0430 \u043d\u0430\u0445\u043e\u0434\u0438\u0442\u0441\u044f \u043d\u0430 \u0438\u043d\u0434\u0435\u043a\u0441\u0435 \u0441\u0442\u0440\u043e\u043a\u0438 39 (\u0435\u0441\u043b\u0438 \u0441\u0447\u0438\u0442\u0430\u0442\u044c \u0441 0).",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 19.2,
+    "usage": {
+      "input": 885,
+      "output": 240,
+      "cacheRead": 8456,
+      "cacheWrite": 0
+    },
+    "total_in": 9341,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "\u041f\u0435\u0440\u0432\u043e\u0435 \u0432\u0445\u043e\u0436\u0434\u0435\u043d\u0438\u0435: \u0444\u0430\u0439\u043b **module_00.js**, \u0441\u0442\u0440\u043e\u043a\u0430 **118**:\n\n```js\nfunction function_0_117(x) { return x * 77 + 0; }\n```",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 18.6,
+    "usage": {
+      "input": 259,
+      "output": 317,
+      "cacheRead": 11735,
+      "cacheWrite": 0
+    },
+    "total_in": 11994,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "\u0418\u0437 137 \u0441\u0442\u0440\u043e\u043a ERROR \u2014 \u0432\u0441\u0435 \u043e\u0442\u043d\u043e\u0441\u044f\u0442\u0441\u044f \u043a \u043e\u0434\u043d\u043e\u043c\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0443:\n\n- **svc3 \u2014 137**\n\n\u0423 \u0434\u0440\u0443\u0433\u0438\u0445 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u0432 \u0441\u0442\u0440\u043e\u043a ERROR \u043d\u0435\u0442.",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 17.0,
+    "usage": {
+      "input": 364,
+      "output": 96,
+      "cacheRead": 5169,
+      "cacheWrite": 0
+    },
+    "total_in": 5533,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 15.9,
+    "usage": {
+      "input": 372,
+      "output": 76,
+      "cacheRead": 5152,
+      "cacheWrite": 0
+    },
+    "total_in": 5524,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 16.8,
+    "usage": {
+      "input": 700,
+      "output": 94,
+      "cacheRead": 5174,
+      "cacheWrite": 0
+    },
+    "total_in": 5874,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 21.2,
+    "usage": {
+      "input": 934,
+      "output": 509,
+      "cacheRead": 8580,
+      "cacheWrite": 0
+    },
+    "total_in": 9514,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "**39**\n\n\u041f\u0435\u0440\u0432\u044b\u0439 `return` \u0441 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u0435\u043c \u2265 90 \u2014 `return x * 93 + 7` \u0432 `function_7_19`, \u044d\u0442\u043e \u0441\u0442\u0440\u043e\u043a\u0430 40 \u0444\u0430\u0439\u043b\u0430 (1-based), \u0442.\u0435. \u0438\u043d\u0434\u0435\u043a\u0441 \u0441 0 \u2014 **39**.",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 23.9,
+    "usage": {
+      "input": 844,
+      "output": 676,
+      "cacheRead": 15524,
+      "cacheWrite": 0
+    },
+    "total_in": 16368,
+    "tool_calls": 4,
+    "steps": 5,
+    "answer": "\u0424\u0430\u0439\u043b: **src/module_00.js**, \u0441\u0442\u0440\u043e\u043a\u0430: **118**\n\n\u0421\u0442\u0440\u043e\u043a\u0430: `function function_0_117(x) { return x * 77 + 0; }`\n\n(\u042d\u0442\u043e \u043f\u0435\u0440\u0432\u044b\u0439 js-\u0444\u0430\u0439\u043b \u043f\u043e \u0430\u043b\u0444\u0430\u0432\u0438\u0442\u043d\u043e\u043c\u0443 \u043f\u043e\u0440\u044f\u0434\u043a\u0443 \u0432 `/home/deck/pi-bench/src`; \u0432\u0441\u0435\u0433\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 'x * 77' \u043d\u0430\u0448\u043b\u043e\u0441\u044c \u0432 56 \u0444\u0430\u0439\u043b\u0430\u0445.)",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 19.3,
+    "usage": {
+      "input": 223,
+      "output": 348,
+      "cacheRead": 11718,
+      "cacheWrite": 0
+    },
+    "total_in": 11941,
+    "tool_calls": 3,
+    "steps": 4,
+    "answer": "\u0418\u0437 137 \u0441\u0442\u0440\u043e\u043a ERROR \u0432\u0441\u0435 \u043e\u0442\u043d\u043e\u0441\u044f\u0442\u0441\u044f \u043a \u043e\u0434\u043d\u043e\u043c\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0443:\n\n- **svc3 \u2014 137** (\u0435\u0434\u0438\u043d\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439 \u0441\u0435\u0440\u0432\u0438\u0441 \u0441 \u043e\u0448\u0438\u0431\u043a\u0430\u043c\u0438; \u0443 \u043e\u0441\u0442\u0430\u043b\u044c\u043d\u044b\u0445 \u2014 0)",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 16.1,
+    "usage": {
+      "input": 364,
+      "output": 84,
+      "cacheRead": 5165,
+      "cacheWrite": 0
+    },
+    "total_in": 5529,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 18.3,
+    "usage": {
+      "input": 607,
+      "output": 189,
+      "cacheRead": 8314,
+      "cacheWrite": 0
+    },
+    "total_in": 8921,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 18.5,
+    "usage": {
+      "input": 728,
+      "output": 215,
+      "cacheRead": 8403,
+      "cacheWrite": 0
+    },
+    "total_in": 9131,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 26.3,
+    "usage": {
+      "input": 8338,
+      "output": 615,
+      "cacheRead": 31290,
+      "cacheWrite": 0
+    },
+    "total_in": 39628,
+    "tool_calls": 4,
+    "steps": 5,
+    "answer": "**39**\n\n\u041f\u0435\u0440\u0432\u044b\u0439 `return` \u0441 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u0435\u043c \u2265 90 \u2014 \u044d\u0442\u043e `return x * 93 + 7` \u0432 `function_7_19` (\u0441\u0442\u0440\u043e\u043a\u0430 40, \u0441\u0447\u0438\u0442\u0430\u044f \u0441 1; \u0441 0 \u2014 \u0441\u0442\u0440\u043e\u043a\u0430 39).",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 17.3,
+    "usage": {
+      "input": 212,
+      "output": 186,
+      "cacheRead": 5548,
+      "cacheWrite": 0
+    },
+    "total_in": 5760,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "\u0424\u0430\u0439\u043b: **module_08.js**, \u0441\u0442\u0440\u043e\u043a\u0430: **247**\n\n\u0421\u0442\u0440\u043e\u043a\u0430: `function function_8_246(x) { return x * 77 + 8; }`",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 18.7,
+    "usage": {
+      "input": 526,
+      "output": 237,
+      "cacheRead": 8150,
+      "cacheWrite": 0
+    },
+    "total_in": 8676,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "\u0418\u0437 137 \u0441\u0442\u0440\u043e\u043a ERROR \u2014 \u0432\u0441\u0435 \u043e\u0442\u043d\u043e\u0441\u044f\u0442\u0441\u044f \u043a \u043e\u0434\u043d\u043e\u043c\u0443 \u0441\u0435\u0440\u0432\u0438\u0441\u0443:\n\n- **svc3: 137**\n\n\u0411\u043e\u043b\u044c\u0448\u0435 \u043d\u0438 \u0443 \u043e\u0434\u043d\u043e\u0433\u043e \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u043e\u0448\u0438\u0431\u043e\u043a \u043d\u0435\u0442.",
+    "check": "137",
+    "correct": true
+  }
+]
