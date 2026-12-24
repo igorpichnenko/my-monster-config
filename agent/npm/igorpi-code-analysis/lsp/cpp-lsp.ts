@@ -6,8 +6,8 @@
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
 import { log } from "../lib/logger.js";
+import { findTool } from "../lib/tool-paths.js";
 
 export interface Diagnostic {
   filePath: string;
@@ -145,16 +145,8 @@ export class CppLanguageServer {
   // =========================================================================
 
   private findLspServer(): string {
-    const paths = [
-      "/usr/bin/clangd",
-      "/usr/local/bin/clangd",
-    ];
-
-    for (const path of paths) {
-      if (existsSync(path)) return path;
-    }
-
-    return "";
+    // v1.1: портативный поиск — каталог node, $PATH, системные каталоги
+    return findTool("clangd") ?? "";
   }
 
   private sendRequest(method: string, params: any): Promise<any> {

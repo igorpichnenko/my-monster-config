@@ -6,8 +6,8 @@
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
 import { log } from "../lib/logger.js";
+import { findTool } from "../lib/tool-paths.js";
 
 export interface Diagnostic {
   filePath: string;
@@ -144,17 +144,8 @@ export class PythonLanguageServer {
   // =========================================================================
 
   private findLspServer(): string {
-    const paths = [
-      "/home/igorp/.nvm/versions/node/v22.23.0/bin/pyright-langserver",
-      "/usr/bin/pyright-langserver",
-      "/usr/local/bin/pyright-langserver",
-    ];
-
-    for (const path of paths) {
-      if (existsSync(path)) return path;
-    }
-
-    return "";
+    // v1.1: портативный поиск — каталог node, $PATH, системные каталоги
+    return findTool("pyright-langserver") ?? "";
   }
 
   private sendRequest(method: string, params: any): Promise<any> {

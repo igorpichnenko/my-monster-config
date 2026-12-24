@@ -12,24 +12,9 @@ import { getCppAnalyzer } from "../analyzers/cpp-analyzer.js";
 import { getGoAnalyzer } from "../analyzers/go-analyzer.js";
 import { detectProjectType, isSupportedFile } from "../analyzers/project-detector.js";
 import { log } from "../lib/logger.js";
+import { analyzerForFile, isHint, isRealError, isSignificant, isWarning, revalidateFile, resolveFilePath } from "../lib/revalidate.js";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-
-function isRealError(d: any) {
-  const s = typeof d.severity === "string" ? d.severity.toLowerCase() : d.severity;
-  return s === "error" || s === 1;
-}
-function isWarning(d: any) {
-  const s = typeof d.severity === "string" ? d.severity.toLowerCase() : d.severity;
-  return s === "warning" || s === 2;
-}
-function isHint(d: any) {
-  const s = typeof d.severity === "string" ? d.severity.toLowerCase() : d.severity;
-  return s === "hint" || s === "information" || s === 3 || s === 4;
-}
-function isSignificant(d: any) {
-  return isRealError(d) || isWarning(d);
-}
 
 export function registerAnalysisCommands(pi: ExtensionAPI, memoryDb: MemoryDatabase): void {
   const projectPath = process.cwd();
@@ -78,12 +63,29 @@ export function registerAnalysisCommands(pi: ExtensionAPI, memoryDb: MemoryDatab
     },
   });
 
-  // /errors [file]
+  // /errors [file] — показывает ошибки с ревалидацией: устаревшие записи гасятся
   pi.registerCommand("errors", {
-    description: "Show errors from database: /errors [file]",
+    description: "Show errors from database (re-validated): /errors [file]",
     handler: async (argStr: string, cmdCtx: any) => {
       const filePath = argStr.trim();
       try {
+        // Ревалидируем затронутые файлы, чтобы не показывать устаревшие ошибки
+        if (filePath) {
+          const resolved = resolveFilePath(projectPath, filePath);
+          if (!resolved) return cmdCtx.ui.notify(`❌ File not found: ${filePath}`, "warning");
+          await revalidateFile(memoryDb, projectPath, resolved);
+        } else {
+          const dbRows = memoryDb.getDiagnosticsByProject(projectPath, 1000);
+          const files = [...new Set(dbRows.map((e: any) => e.file_path))];
+          for (const file of files) {
+            try {
+              await revalidateFile(memoryDb, projectPath, file);
+            } catch (err) {
+              log(`❌ /errors revalidate failed for ${file}: ${err}`);
+            }
+          }
+        }
+
         const errors = filePath ? memoryDb.getDiagnosticsByFile(projectPath, filePath) : memoryDb.getDiagnosticsByProject(projectPath, 50);
         if (errors.length === 0) {
           if (filePath) memoryDb.deleteDiagnosticsByFile(projectPath, filePath);
@@ -105,40 +107,70 @@ export function registerAnalysisCommands(pi: ExtensionAPI, memoryDb: MemoryDatab
     },
   });
 
-  // /fix <file>
+  // /fix <file> — автофикс + ВСЕГДА перепроверка файла и синхронизация БД
   pi.registerCommand("fix", {
-    description: "Auto-fix errors in file: /fix <file>",
+    description: "Auto-fix errors in file and refresh DB: /fix <file>",
     handler: async (argStr: string, cmdCtx: any) => {
-      const filePath = argStr.trim();
-      if (!filePath) return cmdCtx.ui.notify("Usage: /fix <file>", "warning");
-      cmdCtx.ui.notify(`🔧 Auto-fixing ${filePath}...`, "info");
+      const arg = argStr.trim();
+      if (!arg) return cmdCtx.ui.notify("Usage: /fix <file>", "warning");
+
+      const filePath = resolveFilePath(projectPath, arg);
+      if (!filePath) return cmdCtx.ui.notify(`❌ File not found: ${arg}`, "warning");
+
+      const relPath = filePath.replace(projectPath + "/", "");
+      cmdCtx.ui.notify(`🔧 Auto-fixing ${relPath}...`, "info");
 
       try {
-        const { AutoFixer } = await import("../auto-fix/auto-fixer.js");
-        const autoFixer = new AutoFixer(projectPath);
-        const result = await autoFixer.fixFile(filePath);
+        const info = analyzerForFile(filePath, projectPath);
+        if (!info) {
+          // Не поддерживаемый тип — всё равно чистим устаревшие записи файла
+          memoryDb.deleteDiagnosticsByFile(projectPath, filePath);
+          return cmdCtx.ui.notify(`File type not supported: ${relPath} (DB entries for it cleared)`, "warning");
+        }
 
-        if (result.fixed) {
-          let analyzer: any = null;
-          if (projectType === "typescript") analyzer = getTypeScriptAnalyzer(projectPath);
-          else if (projectType === "python") analyzer = getPythonAnalyzer(projectPath);
-          else if (projectType === "cpp") analyzer = getCppAnalyzer(projectPath);
-          else if (projectType === "go") analyzer = getGoAnalyzer(projectPath);
+        // 1) Пробуем внешний тул (biome/eslint/ruff/clang-tidy/gofmt)
+        let toolMessage = "";
+        try {
+          const { AutoFixer } = await import("../auto-fix/auto-fixer.js");
+          const autoFixer = new AutoFixer(projectPath);
+          const result = await autoFixer.fixFile(filePath);
+          toolMessage = result.message;
+        } catch (err) {
+          toolMessage = `Auto-fix tool failed: ${err}`;
+        }
 
-          if (analyzer) {
-            if (!analyzer.isInitialized()) await analyzer.initialize();
-            const diagnostics = await analyzer.analyzeFile(filePath);
-            const significant = diagnostics.filter(isSignificant);
+        // 2) ВСЕГДА перепроверяем файл и синхронизируем БД — даже если тул
+        //    не нашёлся/ничего не починил. Если файл чист — устаревшие
+        //    записи удаляются и предупреждения в чате больше не появятся.
+        if (!info.analyzer.isInitialized()) await info.analyzer.initialize();
+        const diagnostics = await info.analyzer.analyzeFile(filePath);
+        const significant = diagnostics.filter(isSignificant);
 
-            if (significant.length === 0) {
-              memoryDb.deleteDiagnosticsByFile(projectPath, filePath);
-              cmdCtx.ui.notify(`${result.message}\n✅ All errors fixed, DB cleared`, "info");
-            } else {
-              cmdCtx.ui.notify(`${result.message}\n⚠️ ${significant.length} error(s) remain`, "warning");
-            }
-          }
+        memoryDb.deleteDiagnosticsByFile(projectPath, filePath);
+        for (const diag of significant) {
+          memoryDb.saveDiagnostic({
+            projectPath, filePath: diag.filePath, line: diag.line, column: diag.column,
+            endLine: diag.endLine, endColumn: diag.endColumn,
+            severity: isRealError(diag) ? "error" : "warning",
+            source: diag.source, ruleId: diag.ruleId, message: diag.message, suggestion: diag.suggestion,
+            sessionId: "current",
+          });
+        }
+
+        if (significant.length === 0) {
+          cmdCtx.ui.notify(`${toolMessage}\n✅ No errors in ${relPath} — DB cleared`, "info");
         } else {
-          cmdCtx.ui.notify(result.message, result.fixed ? "info" : "warning");
+          const errors = significant.filter(isRealError);
+          const warnings = significant.filter(isWarning);
+          const lines = [toolMessage, `⚠️ ${errors.length} error(s), ${warnings.length} warning(s) remain in ${relPath}:`, ""];
+          for (const diag of significant.slice(0, 10)) {
+            const icon = isRealError(diag) ? "❌" : "⚠️";
+            lines.push(`${icon} Line ${diag.line}:${diag.column}`, `   ${diag.message}`);
+            if (diag.ruleId) lines.push(`   Rule: ${diag.ruleId}`);
+            lines.push("");
+          }
+          if (significant.length > 10) lines.push(`... and ${significant.length - 10} more. Use /errors to see all.`);
+          cmdCtx.ui.notify(lines.join("\n"), "warning");
         }
       } catch (err) {
         cmdCtx.ui.notify(`❌ Failed to auto-fix: ${err}`, "error");
