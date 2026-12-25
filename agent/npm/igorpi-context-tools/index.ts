@@ -11,24 +11,28 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { createRequire } from "node:module";
 import { registerTools } from "./register-tools.js";
 
 // ============================================================
 // Точка входа — расширяет API при загрузке расширения
 // ============================================================
 
-export default function(pi: ExtensionAPI) {
+export default async function(pi: ExtensionAPI) {
   // Пытаемся получить БД из igorpi-memory
   let memoryDb: any = null;
   
   try {
-    // v15: createRequire — корректный способ require() из ESM-пакета
-    // (голый require сработает только через CJS-шим jiti)
-    const require = createRequire(import.meta.url);
-    const pm = require('igorpi-memory');
-    if (pm && pm.MemoryDatabase) {
-      memoryDb = pm.MemoryDatabase.getInstance();
+    // v19: динамический import() вместо createRequire.
+    // createRequire — нативный require, он обходит jiti (moduleCache: false в pi loader),
+    // и нативно не может загрузить igorpi-memory: его index.ts импортирует .js-пути,
+    // а на диске лежат .ts (ERR_MODULE_NOT_FOUND). Динамический import() внутри
+    // jiti-трансформированного модуля резолвится jiti-ем (.js → .ts), как статические
+    // импорты. factory в pi вызывается через await (loader.js: await factory(api)),
+    // поэтому async export безопасен.
+    const pm: any = await import("igorpi-memory");
+    const MemoryDatabase = pm.MemoryDatabase ?? pm.default?.MemoryDatabase;
+    if (MemoryDatabase) {
+      memoryDb = MemoryDatabase.getInstance();
     }
   } catch {
     // igorpi-memory не загружен — инструменты не регистрируем
