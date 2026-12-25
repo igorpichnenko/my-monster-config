@@ -43,6 +43,10 @@ function spawnBash(
     const child = spawn('bash', ['-c', command], {
       cwd: options.cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
+      // v20: detached — Own process group, чтобы убивать всё дерево
+      // (npm run dev → node). Иначе потомки держат пайпы stdout
+      // открытыми и 'close' никогда не приходит → вечный hang.
+      detached: process.platform !== "win32",
     });
     
     let stdout = '';
@@ -50,16 +54,33 @@ function spawnBash(
     let stdoutSize = 0;
     let stderrSize = 0;
     let killed = false;
+    let settled = false;
+
+    // Убиваем всю процесс-группу (отрицательный pid), как killProcessTree в pi
+    const killTree = (sig: NodeJS.Signals) => {
+      try {
+        if (child.pid != null && child.pid > 0) process.kill(-child.pid, sig);
+        else child.kill(sig);
+      } catch {
+        try { child.kill(sig); } catch { /* уже мёртв */ }
+      }
+    };
+
+    const finish = (result: { stdout: string; stderr: string; exitCode: number; killed: boolean }) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      if (options.signal) options.signal.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
     
     // Таймаут
     const timeoutId = setTimeout(() => {
       killed = true;
-      child.kill('SIGTERM');
+      killTree('SIGTERM');
       // Даём 5 секунд на graceful shutdown
       setTimeout(() => {
-        if (!child.killed) {
-          child.kill('SIGKILL');
-        }
+        if (!settled) killTree('SIGKILL');
       }, 5000);
     }, options.timeout);
     
@@ -67,7 +88,11 @@ function spawnBash(
     const onAbort = () => {
       killed = true;
       clearTimeout(timeoutId);
-      child.kill('SIGTERM');
+      killTree('SIGTERM');
+      // Детные потомки могут держать stdio открытыми — 'close' не придёт.
+      // Не ждём его: резолвим сразу, процесс-группа добивается SIGKILL-ом выше.
+      setTimeout(() => finish({ stdout, stderr, exitCode: 130, killed: true }), 2000);
+      setTimeout(() => killTree('SIGKILL'), 2500);
     };
     
     if (options.signal) {
@@ -93,6 +118,8 @@ function spawnBash(
     });
     
     child.on('error', (err) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timeoutId);
       if (options.signal) {
         options.signal.removeEventListener('abort', onAbort);
@@ -101,12 +128,7 @@ function spawnBash(
     });
     
     child.on('close', (code) => {
-      clearTimeout(timeoutId);
-      if (options.signal) {
-        options.signal.removeEventListener('abort', onAbort);
-      }
-      
-      resolve({
+      finish({
         stdout,
         stderr,
         exitCode: code ?? 1,

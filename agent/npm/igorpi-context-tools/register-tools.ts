@@ -280,7 +280,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
         
         const result = await executeCtxBash(
           { command, cwd: process.cwd() } as CtxBashArgs,
-          memoryDb
+          memoryDb,
+          signal  // v20: Esc убивает rg/fd/ls
         );
         return { content: [{ type: "text" as const, text: result }], details: {} };
       } catch (err) {
@@ -319,7 +320,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
         
         const result = await executeCtxBash(
           { command, cwd: process.cwd() } as CtxBashArgs,
-          memoryDb
+          memoryDb,
+          signal  // v20: Esc убивает rg/fd/ls
         );
         return { content: [{ type: "text" as const, text: result }], details: {} };
       } catch (err) {
@@ -360,7 +362,8 @@ export function registerTools(pi: ExtensionAPI, memoryDb: MemoryDatabase): void 
         
         const result = await executeCtxBash(
           { command, cwd: process.cwd() } as CtxBashArgs,
-          memoryDb
+          memoryDb,
+          signal  // v20: Esc убивает rg/fd/ls
         );
         return { content: [{ type: "text" as const, text: result }], details: {} };
       } catch (err) {
