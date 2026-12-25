@@ -46,6 +46,9 @@ const pct = (part: number, total: number): string =>
 
 type ToolSize = { name: string; chars: number };
 
+// Группа истории: ключ вида "role:user", "tool:grep", "thinking"
+type MsgGroup = { key: string; label: string; chars: number; count: number };
+
 type Snapshot = {
   time: number;
   systemChars: number;
@@ -53,6 +56,7 @@ type Snapshot = {
   toolsChars: number;
   messagesChars: number;
   messageCount: number;
+  groups: MsgGroup[];
 };
 
 let lastSnapshot: Snapshot | null = null;
@@ -101,9 +105,49 @@ function captureSnapshot(payload: any): Snapshot {
   }
   let messagesChars = 0;
   const msgs = Array.isArray(payload?.messages) ? payload.messages : [];
+  const groups = new Map<string, MsgGroup>();
+  const bump = (key: string, label: string, chars: number) => {
+    const g = groups.get(key);
+    if (g) { g.chars += chars; g.count += 1; }
+    else groups.set(key, { key, label, chars, count: 1 });
+  };
+  // id toolCall → имя инструмента, чтобы подписать tool-results
+  const callNames = new Map<string, string>();
   for (const m of msgs) {
     if (m?.role === "system" || m?.role === "developer") continue; // системный уже посчитан
     messagesChars += charsOf(m?.content) + 8; // обвязка роли/структуры
+    const role = m?.role ?? "?";
+    if (role === "assistant") {
+      // openai-style: tool_calls отдельным массивом
+      if (Array.isArray(m?.tool_calls)) {
+        for (const tc of m.tool_calls) {
+          const name = tc?.function?.name ?? tc?.name ?? "?";
+          if (tc?.id) callNames.set(tc.id, name);
+          bump(`call:${name}`, `вызов ${name}`, (tc?.function?.arguments ?? "").length);
+        }
+      }
+      const c = m?.content;
+      if (Array.isArray(c)) {
+        for (const b of c) {
+          if (b?.type === "toolCall" || b?.type === "tool_use") {
+            const name = b?.name ?? b?.toolName ?? "?";
+            if (b?.id) callNames.set(b.id, name);
+            bump(`call:${name}`, `вызов ${name}`, charsOf(b?.arguments ?? b?.input ?? ""));
+          } else if (b?.type === "thinking" || b?.type === "reasoning") {
+            bump("thinking", "thinking", charsOf(b?.thinking ?? b?.text ?? ""));
+          } else {
+            bump("assistant-text", "текст ассистента", charsOf(b?.text ?? ""));
+          }
+        }
+      } else bump("assistant-text", "текст ассистента", charsOf(c));
+    } else if (role === "tool" || role === "toolResult") {
+      const name = callNames.get(m?.tool_call_id ?? m?.toolUseId ?? "") ?? "?";
+      bump(`result:${name}`, `результат ${name}`, charsOf(m?.content));
+    } else if (role === "user") {
+      bump("user", "сообщения юзера", charsOf(m?.content));
+    } else {
+      bump(`role:${role}`, `role:${role}`, charsOf(m?.content));
+    }
   }
   return {
     time: Date.now(),
@@ -112,6 +156,7 @@ function captureSnapshot(payload: any): Snapshot {
     toolsChars,
     messagesChars,
     messageCount: msgs.length,
+    groups: [...groups.values()].sort((a, b) => b.chars - a.chars),
   };
 }
 
@@ -134,6 +179,13 @@ function buildUsageReport(ctx: ExtensionCommandContext): string {
     lines.push(`| Системный промпт | ${fmt(snap.systemChars)} | ${pct(snap.systemChars, total)} |`);
     lines.push(`| Tool definitions (${snap.tools.length}) | ${fmt(snap.toolsChars)} | ${pct(snap.toolsChars, total)} |`);
     lines.push(`| История сообщений | ${fmt(snap.messagesChars)} | ${pct(snap.messagesChars, total)} |`);
+    lines.push("");
+    lines.push(`### Из чего состоит история`, "");
+    lines.push("| Источник | Размер | Доля истории | Кол-во |", "|---|---|---|---|");
+    for (const g of snap.groups.slice(0, 15)) {
+      lines.push(`| ${g.label} | ${fmt(g.chars)} | ${pct(g.chars, snap.messagesChars)} | ${g.count} |`);
+    }
+    if (snap.groups.length > 15) lines.push(`| _...ещё ${snap.groups.length - 15} групп_ | | | |`);
     lines.push("");
     lines.push(`_Снимок от ${new Date(snap.time).toLocaleTimeString()} · токены оценены как chars/4 (для кириллицы занижает)._`);
   }
