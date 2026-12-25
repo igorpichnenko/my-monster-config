@@ -39,4 +39,4 @@ desktop.ini
 # === IDE (если нужно) ===
 .vscode/
 .idea/
-*.code-workspace
+*.code-workspacetmp/
