@@ -16,6 +16,7 @@
 | **igorpi-loop-police** | Детекторы зацикливания (thinking/tool-вызовы/стагнация), recovery-режим |
 | **igorpi-minimal-web** | web_search/web_get через Exa (+Bing fallback), SSRF-защита, guidance-слой |
 | **igorpi-code-analysis** | LSP-анализ после edit/write (TS/Python/C++/Go), автофикс, tree-sitter (deps/unused/duplicates) |
+| **igorpi-context-view** | `/context usage|injections`: что занимает контекст (системный промпт по источникам, tool definitions, история). Read-only, ноль инжектов; лёгкий аналог pi-context-view для pi 0.80.x |
 
 Зависимости: context-tools → memory, subagents → memory + context-tools. Всё живёт в `agent/npm/`, подключается через `settings.json` → `packages`.
 
@@ -92,7 +93,8 @@ agent/npm/
 │   └── commands/, ui/, renderers/
 ├── igorpi-loop-police/       # детекторы циклов
 ├── igorpi-minimal-web/       # web_search/web_get + SSRF-защита
-└── igorpi-code-analysis/     # LSP + tree-sitter + автофикс
+├── igorpi-code-analysis/     # LSP + tree-sitter + автофикс
+└── igorpi-context-view/      # /context usage|injections (read-only снимок payload)
 ```
 
 ---
@@ -109,7 +111,8 @@ agent/npm/
     "npm:igorpi-context-tools",
     "npm:igorpi-subagents",
     "npm:igorpi-code-analysis",
-    "npm:pi-mcp-adapter"
+    "npm:pi-mcp-adapter",
+    "npm:igorpi-context-view"
   ]
 }
 ```
