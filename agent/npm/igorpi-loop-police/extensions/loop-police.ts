@@ -30,6 +30,11 @@ const DEFAULTS = {
 
 type ConfigKey = keyof typeof DEFAULTS;
 
+// v22: когда была последняя активность агента — чтобы пинать "продолжай"
+// только если компакция прервала живую работу, а не случилось в простое
+let lastActivityAt = 0;
+const RECENT_ACTIVITY_MS = 120_000; // 2 минуты
+
 // ============================================================================
 // Валидация конфигурации
 // ============================================================================
@@ -187,6 +192,7 @@ export default function (pi: ExtensionAPI) {
     try {
       const sessionId = event?.sessionId || ctx?.sessionId || "main";
       resetAgent(sessionId);
+      lastActivityAt = Date.now();
     } catch (err) {
       console.error("[igorpi-loop-police] Error in agent_start:", err);
     }
@@ -201,6 +207,30 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
+  // v22: авто-резюме после компакции по порогу.
+  // Проблема: при ~90% контекста pi жмёт историю, ход обрывается, и агент
+  // молчит — юзер вынужден вручную писать "продолжай". Здесь пинаем сами.
+  pi.on("session_compact", (event: any, ctx: any) => {
+    try {
+      if (event?.fromExtension) return; // наша же компакция — не пингуем
+      const byThreshold = event?.reason === "threshold" || event?.reason === "overflow";
+      const recent = Date.now() - lastActivityAt < RECENT_ACTIVITY_MS;
+      if (!byThreshold || !recent) return;
+      pi.sendMessage(
+        {
+          customType: "add-context",
+          content:
+            "[авто] Контекст был сжат (достигнут порог). Продолжи задачу с учётом сводки: проверь незавершённые шаги и продолжи с того места, где остановился. Никаких вопросов — просто продолжай работу.",
+          display: true,
+        },
+        { triggerTurn: true, deliverAs: "followUp" }
+      );
+      ctx?.ui?.notify?.("⏩ Компакция — агент автоматически продолжит", "info");
+    } catch (err) {
+      console.error("[igorpi-loop-police] Error in session_compact:", err);
+    }
+  });
+
   pi.on("turn_start", (event: any, ctx: any) => {
     try {
       const sessionId = event?.sessionId || ctx?.sessionId || "main";
@@ -211,6 +241,7 @@ export default function (pi: ExtensionAPI) {
       state.cleanThinkingPrefix = null;
       state.loopType = "character";
       state.toolLoopTriggered = false;
+      lastActivityAt = Date.now();
 
       if (state.recoveryMode) {
         state.recoveryTurnsLeft--;
