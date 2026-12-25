@@ -351,4 +351,33 @@ export default function (pi: ExtensionAPI) {
       }
     },
   });
+
+  // ============================================================
+  // /trim — лёгкая компакция с пресетом под длинные сессии
+  // ============================================================
+  const TRIM_INSTRUCTIONS = [
+    "Фокус: освободить контекст с минимумом потерь.",
+    "1. Старые результаты инструментов (bash/grep/find/read) сжимай в одну строку: что искали и главный вывод. Полные выводы уже лежат в памяти pi — ссылайся на них.",
+    "2. Безвозвратно сохраняй: цель задачи, принятые решения, пути файлов, текущее состояние работы, незавершённые шаги.",
+    "3. Не суммаризируй свежие ходы и последние обмены.",
+  ].join(" ");
+
+  pi.registerCommand("trim", {
+    description: "compact с фокусом на сжатии старых tool-выводов (опц. свои инструкции)",
+    handler: async (args, ctx) => {
+      const before = ctx.getContextUsage();
+      ctx.ui.notify("✂️ trim: компакция запущена...", "info");
+      ctx.compact({
+        customInstructions: args.trim() || TRIM_INSTRUCTIONS,
+        onComplete: (result) => {
+          const after = ctx.getContextUsage();
+          const msg = after && before
+            ? `✂️ trim готов: ${before.tokens ?? "?"} → ${after.tokens ?? "?"} токенов`
+            : "✂️ trim готов";
+          ctx.ui.notify(msg, "info");
+        },
+        onError: (error) => ctx.ui.notify(`trim упал: ${error.message}`, "error"),
+      });
+    },
+  });
 }
