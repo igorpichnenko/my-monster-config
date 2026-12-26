@@ -17,7 +17,7 @@
   тестовый вход, git-правила). Подставлять в промпты при работе над этим проектом.
 
 Инструменты (НЕ тулзы pi, просто скрипты на диске — на системный промпт не влияют):
-- `/home/deck/.pi/tools/web-check/web-check.mjs` — puppeteer: скриншот + console/page
+- `/home/deck/.pi/scripts/web-check.mjs` — puppeteer: скриншот + console/page
   ошибки + упавшие запросы в JSON. Подробности в visual-check.md.
 
 ## Сборка промпта для субагента

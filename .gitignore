@@ -41,3 +41,4 @@ desktop.ini
 .idea/
 *.code-workspace
 tmp/
+agent/models256.json

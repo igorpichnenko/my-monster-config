@@ -4,11 +4,11 @@
 битые запросы. Код НЕ меняешь (если оркестратор явно не попросил — см. ниже).
 
 ## Инструмент (готовый скрипт, не тулз pi)
-`/home/deck/.pi/tools/web-check/web-check.mjs` — headless Chrome (puppeteer),
+`/home/deck/.pi/scripts/web-check.mjs` — headless Chrome (puppeteer),
 уже установлен и проверен. Вызов через bash:
 
 ```bash
-node /home/deck/.pi/tools/web-check/web-check.mjs <url> [опции]
+node /home/deck/.pi/scripts/web-check.mjs <url> [опции]
 ```
 
 Опции:

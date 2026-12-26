@@ -366,6 +366,23 @@ export default function (pi: ExtensionAPI) {
     description: "compact с фокусом на сжатии старых tool-выводов (опц. свои инструкции)",
     handler: async (args, ctx) => {
       const before = ctx.getContextUsage();
+      // Защита от падения ядра: compact кидает "Nothing to compact (session too small)"
+      // и "Already compacted", когда сжимать нечего. Проверяем заранее.
+      if (!before) {
+        ctx.ui.notify(
+          "✂️ trim: размер контекста неизвестен (сразу после компакции?) — компактить нечего",
+          "warning",
+        );
+        return;
+      }
+      const TRIM_MIN_TOKENS = 20_000;
+      if ((before.tokens ?? 0) < TRIM_MIN_TOKENS) {
+        ctx.ui.notify(
+          `✂️ trim: контекст ещё маленький (${before.tokens ?? 0} < ${TRIM_MIN_TOKENS} токенов) — компактить нечего`,
+          "warning",
+        );
+        return;
+      }
       ctx.ui.notify("✂️ trim: компакция запущена...", "info");
       ctx.compact({
         customInstructions: args.trim() || TRIM_INSTRUCTIONS,
