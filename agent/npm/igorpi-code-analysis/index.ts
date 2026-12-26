@@ -19,18 +19,10 @@ import { AutoFixer } from "./auto-fix/auto-fixer.js";
 import { getTreeSitterCache } from "./impact/tree-sitter-cache.js";
 import { isAbsolute, join } from "node:path";
 import { log } from "./lib/logger.js";
+import { isRealError, isSignificant, isWarning, revalidateFile } from "./lib/revalidate.js";
 
-function isRealError(d: any) {
-  const s = typeof d.severity === "string" ? d.severity.toLowerCase() : d.severity;
-  return s === "error" || s === 1;
-}
-function isWarning(d: any) {
-  const s = typeof d.severity === "string" ? d.severity.toLowerCase() : d.severity;
-  return s === "warning" || s === 2;
-}
-function isSignificant(d: any) {
-  return isRealError(d) || isWarning(d);
-}
+// Дедупликация turn_end-уведомлений: не повторять одно и то же предупреждение каждый ход
+let lastTurnNotice = "";
 
 /**
  * Определяет тип языка по расширению файла и возвращает соответствующий анализатор.
@@ -250,36 +242,57 @@ export default function (pi: ExtensionAPI) {
   });
 
   // ==========================================================================
-  // Уведомление на turn_end (ТОЛЬКО если есть реальные ошибки в БД)
+  // Уведомление на turn_end (ТОЛЬКО если есть реальные ошибки в БД,
+  // с предварительной ревалидацией: устаревшие записи гасятся автоматически)
   // ==========================================================================
   pi.on("turn_end", async (_event: any, ctx: any) => {
     const errorsInDb = memoryDb.getDiagnosticsByProject(projectPath, 1000);
-    
-    if (errorsInDb.length > 0) {
-      const errorCount = errorsInDb.filter((e: any) => e.severity === "error").length;
-      const warningCount = errorsInDb.filter((e: any) => e.severity === "warning").length;
-      
-      if (errorCount === 0 && warningCount === 0) {
-        errorState.reset();
-        return;
-      }
-      
-      const filesWithErrors = [...new Set(errorsInDb.map((e: any) => e.file_path))].slice(0, 3);
-      
-      const parts: string[] = [];
-      if (errorCount > 0) parts.push(`❌ ${errorCount} error(s)`);
-      if (warningCount > 0) parts.push(`⚠️ ${warningCount} warning(s)`);
-      
-      const summary = parts.join(", ");
-      
-      ctx.ui.notify(
-        `${summary} in ${filesWithErrors.length} file(s): ${filesWithErrors.map((f: string) => f.split("/").slice(-2).join("/")).join(", ")}${filesWithErrors.length > 3 ? "..." : ""}. ` +
-        `Use /errors to review or /fix to auto-fix.`,
-        "warning"
-      );
-    } else {
+
+    if (errorsInDb.length === 0) {
       errorState.reset();
+      lastTurnNotice = "";
+      return;
     }
+
+    // Ревалидируем каждый файл из БД: если ошибок там уже нет (файл поправили
+    // вручную вне pi, или это было промежуточное состояние рефакторинга) — записи удаляются
+    const files = [...new Set(errorsInDb.map((e: any) => e.file_path))];
+    for (const file of files) {
+      try {
+        await revalidateFile(memoryDb, projectPath, file);
+      } catch (err) {
+        log(`❌ turn_end revalidate failed for ${file}: ${err}`);
+      }
+    }
+
+    const current = memoryDb.getDiagnosticsByProject(projectPath, 1000);
+
+    if (current.length === 0) {
+      errorState.reset();
+      lastTurnNotice = "";
+      return;
+    }
+
+    const errorCount = current.filter((e: any) => e.severity === "error").length;
+    const warningCount = current.filter((e: any) => e.severity === "warning").length;
+
+    const filesWithErrors = [...new Set(current.map((e: any) => e.file_path))].slice(0, 3);
+
+    const parts: string[] = [];
+    if (errorCount > 0) parts.push(`❌ ${errorCount} error(s)`);
+    if (warningCount > 0) parts.push(`⚠️ ${warningCount} warning(s)`);
+
+    const summary = parts.join(", ");
+
+    const notice =
+      `${summary} in ${filesWithErrors.length} file(s): ${filesWithErrors.map((f: string) => f.split("/").slice(-2).join("/")).join(", ")}${filesWithErrors.length > 3 ? "..." : ""}. ` +
+      `Use /errors to review or /fix to auto-fix.`;
+
+    // Не засоряем чат повторами одного и того же предупреждения
+    if (notice === lastTurnNotice) return;
+    lastTurnNotice = notice;
+
+    ctx.ui.notify(notice, "warning");
   });
 
   pi.on("session_shutdown", async () => {

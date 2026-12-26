@@ -5,8 +5,8 @@
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
 import { log } from "../lib/logger.js";
+import { findTool } from "../lib/tool-paths.js";
 
 export interface Diagnostic {
   filePath: string;
@@ -158,20 +158,9 @@ export class TypeScriptLanguageServer {
   }
 
   private findLspServer(): string {
-    const paths = [
-      "/home/igorp/.nvm/versions/node/v22.23.0/bin/typescript-language-server",
-      "/usr/bin/typescript-language-server",
-      "/usr/local/bin/typescript-language-server",
-    ];
-    for (const path of paths) {
-      if (existsSync(path)) return path;
-    }
-    try {
-      const { execSync } = require("node:child_process");
-      const result = execSync("which typescript-language-server", { encoding: "utf-8" }).trim();
-      if (existsSync(result)) return result;
-    } catch {}
-    return "";
+    // v1.1: портативный поиск — каталог node, $PATH, системные каталоги
+    // (старый fallback через require не работал в ESM — require не определён)
+    return findTool("typescript-language-server") ?? "";
   }
 
   private sendRequest(method: string, params: any): Promise<any> {

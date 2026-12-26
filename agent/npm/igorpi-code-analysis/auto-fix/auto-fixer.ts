@@ -15,7 +15,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { homedir } from "node:os";
 import { log } from "../lib/logger.js";
+import { findTool } from "../lib/tool-paths.js";
 
 export interface AutoFixResult {
   tool: string;
@@ -44,6 +46,10 @@ export class AutoFixer {
 
     if (ext === "cpp" || ext === "c" || ext === "cc" || ext === "cxx" || ext === "h" || ext === "hpp") {
       return this.fixCppFile(filePath);
+    }
+
+    if (ext === "go") {
+      return this.fixGoFile(filePath);
     }
 
     return {
@@ -124,35 +130,19 @@ export class AutoFixer {
   }
 
   private findEslint(): string | null {
+    // v1.1: сначала project-local, затем портативный поиск (node bin, $PATH, системные каталоги)
     const localPath = join(this.projectPath, "node_modules", ".bin", "eslint");
     if (existsSync(localPath)) return localPath;
 
-    const globalPaths = [
-      "/home/igorp/.nvm/versions/node/v22.23.0/bin/eslint",
-      "/usr/bin/eslint", "/usr/local/bin/eslint",
-    ];
-
-    for (const path of globalPaths) {
-      if (existsSync(path)) return path;
-    }
-
-    return null;
+    return findTool("eslint");
   }
 
   private findBiome(): string | null {
+    // v1.1: сначала project-local, затем портативный поиск
     const localPath = join(this.projectPath, "node_modules", ".bin", "biome");
     if (existsSync(localPath)) return localPath;
 
-    const globalPaths = [
-      "/home/igorp/.nvm/versions/node/v22.23.0/bin/biome",
-      "/usr/bin/biome", "/usr/local/bin/biome",
-    ];
-
-    for (const path of globalPaths) {
-      if (existsSync(path)) return path;
-    }
-
-    return null;
+    return findTool("biome");
   }
 
   // =========================================================================
@@ -180,17 +170,8 @@ export class AutoFixer {
   }
 
   private findRuff(): string | null {
-    const paths = [
-      "/home/igorp/.local/bin/ruff",
-      "/usr/bin/ruff",
-      "/usr/local/bin/ruff",
-    ];
-
-    for (const path of paths) {
-      if (existsSync(path)) return path;
-    }
-
-    return null;
+    // v1.1: портативный поиск (~/.local/bin покрывает pipx/cargo-установки)
+    return findTool("ruff");
   }
 
   // =========================================================================
@@ -218,16 +199,34 @@ export class AutoFixer {
   }
 
   private findClangTidy(): string | null {
-    const paths = [
-      "/usr/bin/clang-tidy",
-      "/usr/local/bin/clang-tidy",
-    ];
+    // v1.1: портативный поиск
+    return findTool("clang-tidy");
+  }
 
-    for (const path of paths) {
-      if (existsSync(path)) return path;
+  // =========================================================================
+  // Go (gofmt — форматирование; компиляционные ошибки гольф-тулзами не чинятся,
+  // но повторная проверка после /fix синхронизирует БД — см. revalidate.ts)
+  // =========================================================================
+
+  private async fixGoFile(filePath: string): Promise<AutoFixResult> {
+    const gofmtPath = this.findGofmt();
+
+    if (gofmtPath) {
+      log(`🔧 Using gofmt for Go`);
+      return this.runTool("gofmt", gofmtPath, ["-w", filePath], filePath);
     }
 
-    return null;
+    return {
+      tool: "none",
+      fixed: false,
+      message: "gofmt not found. Go-ошибки чинятся вручную; /fix всё равно перепроверит файл и обновит БД",
+      exitCode: null,
+    };
+  }
+
+  private findGofmt(): string | null {
+    // v1.1: портативный поиск + ~/go/bin приоритетом
+    return findTool("gofmt", [join(homedir(), "go", "bin", "gofmt")]);
   }
 
   // =========================================================================
