@@ -10,6 +10,7 @@
 
 import {
 	getSessionMemory,
+	quickCompress,
 	MemoryDatabase,
 	type SessionMemory,
 } from "../igorpi-memory/index.js";
@@ -18,6 +19,7 @@ import type { CompactionInfo } from "./agent-runner.js";
 import { registerAgents } from "./agent-types.js";
 import { registerAgentCommands } from "./commands/agent-commands.js";
 import { registerAgentsMenu } from "./commands/agents-menu.js";
+import { registerSpawnTool } from "./tool-spawn.js";
 import { loadCustomAgents } from "./custom-agents.js";
 import { buildCustomPrompt } from "./custom-prompt.js";
 import { registerRenderers } from "./renderers/message-renderers.js";
@@ -85,7 +87,13 @@ export default function (pi: any) {
 
 			// Инъекция результата в контекст родителя или показ в UI
 			if (record.result && record.status === "completed") {
-				const message = `[Subagent "${record.description}" (ID: ${record.id}) completed]\n\n${record.result}`;
+				// v17: в контекст инъектируется сжатая версия (эвристика, без LLM-вызова).
+				// Полный результат остаётся в subagent_results — ctx_search "id:<uuid>" вернёт его.
+				const displayResult = quickCompress(record.result);
+				const note = displayResult !== record.result
+					? `\n\n[Полный результат в памяти: ctx_search "id:${record.id}"]`
+					: "";
+				const message = `[Subagent "${record.description}" (ID: ${record.id}) completed]\n\n${displayResult}${note}`;
 				pi.sendMessage(
 					{
 						customType: record.noInject
@@ -224,6 +232,7 @@ export default function (pi: any) {
 	registerRenderers(pi);
 	registerAgentCommands(piSubContext);
 	registerAgentsMenu(piSubContext);
+	registerSpawnTool(pi, manager);
 
 	// ==========================================================================
 	// 10. Settings

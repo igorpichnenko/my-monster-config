@@ -72,6 +72,7 @@ export type {
 	UnusedCode,
 } from "./database.js";
 export type { CompressionResult } from "./result-compressor.js";
+export { quickCompress } from "./result-compressor.js";
 export type { SessionMemory } from "./session-memory.js";
 export type { Priority } from "./utils/priority.js";
 export {

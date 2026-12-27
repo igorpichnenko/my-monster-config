@@ -11,6 +11,8 @@ import { readFile, stat } from "node:fs/promises";
 import { MemoryDatabase, priorityEmoji } from "../../igorpi-memory/index.js";
 import { generateSummary } from "../utils/summary.js";
 import { logger } from "../utils/logger.js";
+import { isInternalPath } from "../utils/internal-paths.js";
+import { recordSave } from "../utils/session-stats.js";
 import { prepareImage } from "../utils/image-support.js";
 
 /**
@@ -51,6 +53,8 @@ export async function readImageAsContent(path: string, model?: any): Promise<any
 }
 
 const LARGE_OUTPUT_THRESHOLD = 5000;
+// v16: порог для read снижен до 2000 — средний файл тоже режется
+const READ_SAVE_THRESHOLD = 2000;
 
 export interface CtxReadArgs {
   path: string;
@@ -80,12 +84,21 @@ export async function executeCtxRead(
     const selectedLines = allLines.slice(startLine, endLine);
     const content = selectedLines.join("\n");
     
-    if (content.length < LARGE_OUTPUT_THRESHOLD) {
+    if (content.length < READ_SAVE_THRESHOLD) {
       logger.info(`Small file (${content.length} chars), returning as is`);
       return content;
     }
     
     logger.info(`Large file (${content.length} chars), saving to DB`);
+
+    // Exclude: внутренний код pi (igorpi-*) и БД не сохраняем в память
+    if (isInternalPath(path)) {
+      logger.info(`Internal pi path, not saving to DB: ${path}`);
+      return (
+        content.slice(0, LARGE_OUTPUT_THRESHOLD) +
+        `\n\n[Файл обрезан — внутренний код pi не сохраняется в БД. Продолжи чтение через read с offset: ${LARGE_OUTPUT_THRESHOLD}+]`
+      );
+    }
     
     try {
       // Генерируем summary и сохраняем в БД
@@ -101,6 +114,7 @@ export async function executeCtxRead(
       const emoji = priorityEmoji(result.priority);
       
       if (result.isNew) {
+        recordSave();
         // Новый вывод — сохраняем
         logger.info(`New file saved to DB with ID: ${result.id}, priority: ${result.priority}`);
         return (
@@ -109,6 +123,7 @@ export async function executeCtxRead(
           `Используй ctx_search "id:${result.id}" для получения полного вывода.`
         );
       } else {
+        recordSave();
         // Дубликат — используем существующий
         logger.info(`File already in DB (ID: ${result.id}), reusing — content updated in-place`);
         return (

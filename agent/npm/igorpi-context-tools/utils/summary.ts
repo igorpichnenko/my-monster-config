@@ -598,8 +598,13 @@ function generateReadSummary(
   
   parts.push(`📊 ${statsParts.join(", ")}`);
   
-  const preview = lines.slice(0, 5).join("\n");
-  parts.push(`\n📝 Первые 5 строк:\n${preview}`);
+  // v16: самодостаточный preview — начало + конец, чтобы модель не добирала ctx_search
+  const head = lines.slice(0, 10).join("\n");
+  parts.push(`\n📝 Начало файла (10 строк):\n${head}`);
+  if (totalLines > 15) {
+    const tail = lines.slice(-3).join("\n");
+    parts.push(`\n📝 Конец файла (3 строки):\n${tail}`);
+  }
   
   return parts.join("\n");
 }

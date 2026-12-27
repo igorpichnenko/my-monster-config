@@ -1,0 +1,104 @@
+[
+  {
+    "id": "t1",
+    "variant": "A",
+    "seconds": 15.8,
+    "usage": {
+      "input": 364,
+      "output": 84,
+      "cacheRead": 5525,
+      "cacheWrite": 0
+    },
+    "total_in": 5889,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "30",
+    "check": "30",
+    "correct": true
+  },
+  {
+    "id": "t2",
+    "variant": "A",
+    "seconds": 16.1,
+    "usage": {
+      "input": 372,
+      "output": 89,
+      "cacheRead": 5544,
+      "cacheWrite": 0
+    },
+    "total_in": 5916,
+    "tool_calls": 1,
+    "steps": 2,
+    "answer": "137",
+    "check": "137",
+    "correct": true
+  },
+  {
+    "id": "t3",
+    "variant": "A",
+    "seconds": 21.4,
+    "usage": {
+      "input": 9159,
+      "output": 149,
+      "cacheRead": 8774,
+      "cacheWrite": 0
+    },
+    "total_in": 17933,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "SECRET FACT: BANANA-773",
+    "check": "BANANA-773",
+    "correct": true
+  },
+  {
+    "id": "t4",
+    "variant": "A",
+    "seconds": 26.1,
+    "usage": {
+      "input": 1253,
+      "output": 975,
+      "cacheRead": 8873,
+      "cacheWrite": 0
+    },
+    "total_in": 10126,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "39\n\n\u041f\u0435\u0440\u0432\u044b\u0439 `return` \u0441 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u0435\u043c 90+ \u2014 \u044d\u0442\u043e `return x * 93 + 7` (\u0441\u0442\u0440\u043e\u043a\u0430 40 \u0432 1-\u0431\u0430\u0437\u043e\u0432\u043e\u0439 \u043d\u0443\u043c\u0435\u0440\u0430\u0446\u0438\u0438), \u0442\u043e \u0435\u0441\u0442\u044c \u0441\u0442\u0440\u043e\u043a\u0430 \u0441 \u0438\u043d\u0434\u0435\u043a\u0441\u043e\u043c **39**, \u0435\u0441\u043b\u0438 \u0441\u0447\u0438\u0442\u0430\u0442\u044c \u0441 0. \u0414\u043e \u043d\u0435\u0451 \u0432\u0441\u0435 \u043c\u043d\u043e\u0436\u0438\u0442\u0435\u043b\u0438: 49, 22, 18, 35, 39, 35, 64, 19, 9, 22, 56, 36, 54, 39, 62, 10, 47, 33, 32 \u2014 \u0432\u0441\u0435 \u043c\u0435\u043d\u044c\u0448\u0435 90.",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t5",
+    "variant": "A",
+    "seconds": 23.9,
+    "usage": {
+      "input": 1309,
+      "output": 656,
+      "cacheRead": 9731,
+      "cacheWrite": 0
+    },
+    "total_in": 11040,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "\u0415\u0441\u043b\u0438 \u043e\u0431\u0445\u043e\u0434\u0438\u0442\u044c \u0444\u0430\u0439\u043b\u044b \u043f\u043e \u043f\u043e\u0440\u044f\u0434\u043a\u0443 \u0438\u043c\u0451\u043d (module_00.js, module_01.js, ...), \u0442\u043e \u043f\u0435\u0440\u0432\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435:\n\n**\u0424\u0430\u0439\u043b:** `/home/deck/pi-bench/src/module_00.js`\n**\u0421\u0442\u0440\u043e\u043a\u0430:** 118\n\n```js\nfunction function_0_117(x) { return x * 77 + 0; }\n```\n\n\u0414\u043b\u044f \u0441\u043f\u0440\u0430\u0432\u043a\u0438: \u0441\u0430\u043c\u043e\u0435 \u0440\u0430\u043d\u043d\u0435\u0435 \u043f\u043e \u043d\u043e\u043c\u0435\u0440\u0443 \u0441\u0442\u0440\u043e\u043a\u0438 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435 \u043d\u0430\u0445\u043e\u0434\u0438\u0442\u0441\u044f \u0432 `module_14.js",
+    "check": null,
+    "correct": null
+  },
+  {
+    "id": "t6",
+    "variant": "A",
+    "seconds": 20.2,
+    "usage": {
+      "input": 708,
+      "output": 387,
+      "cacheRead": 8697,
+      "cacheWrite": 0
+    },
+    "total_in": 9405,
+    "tool_calls": 2,
+    "steps": 3,
+    "answer": "\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u043b \u2014 \u0432\u0441\u0451 \u0441\u0445\u043e\u0434\u0438\u0442\u0441\u044f. \u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442:\n\n- **svc3: 137** \u2014 \u0435\u0434\u0438\u043d\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439 \u0441\u0435\u0440\u0432\u0438\u0441 \u0441 ERROR (\u0432\u0441\u0435\u0433\u043e 137 ERROR-\u0441\u0442\u0440\u043e\u043a \u0438\u0437 20137).\n\n\u0423 \u043e\u0441\u0442\u0430\u043b\u044c\u043d\u044b\u0445 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u0432 (svc0, svc1, svc2\u2026) \u043e\u0448\u0438\u0431\u043e\u043a \u043d\u0435\u0442. \u041e\u0448\u0438\u0431\u043a\u0438\u96c6\u4e2d\u5728 \u043e\u0434\u0438\u043d \u0434\u0435\u043d\u044c \u2014 2026-02-15, \u0432\u0441\u0435 \u0441 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u043c\u0438 \u0432\u0438\u0434\u0430 `CRITICAL_TOKEN_XY\u2026` (\u044d\u0442\u043e \u043f\u0440\u043e\u0441\u0442\u043e \u0442\u0435\u043a\u0441\u0442 \u0438\u0437 \u043b\u043e\u0433\u043e\u0432, \u044f \u0435\u0433\u043e \u043d\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u044e).",
+    "check": "137",
+    "correct": true
+  }
+]

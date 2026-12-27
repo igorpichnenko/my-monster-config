@@ -16,6 +16,7 @@ import Database from "better-sqlite3";
 import { mkdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { initSchema } from "./schema.js";
+import { escapeFts5Query } from "./utils/fts-escape.js";
 import {
   ToolOutputsRepository,
   SubagentResultsRepository,
@@ -196,7 +197,7 @@ export class MemoryDatabase {
   }
 
   searchToolOutputs(query: string, limit: number = 10) {
-    return this.toolOutputs.search(query, limit);
+    return this.toolOutputs.search(escapeFts5Query(query), limit);
   }
 
   getRecentToolOutputs(limit: number = 10) {
@@ -225,7 +226,7 @@ export class MemoryDatabase {
   }
 
   searchSubagentResults(query: string, limit: number = 10) {
-    return this.subagentResults.search(query, limit);
+    return this.subagentResults.search(escapeFts5Query(query), limit);
   }
 
   // Session Facts
@@ -238,7 +239,7 @@ export class MemoryDatabase {
   }
 
   searchFacts(query: string, limit: number = 10, projectPath?: string | null) {
-    return this.sessionFacts.search(query, limit, projectPath);
+    return this.sessionFacts.search(escapeFts5Query(query), limit, projectPath);
   }
 
   searchFactsLike(pattern: string, limit: number = 10, projectPath?: string | null) {
@@ -279,7 +280,7 @@ export class MemoryDatabase {
   }
 
   searchCompressedResults(query: string, limit: number = 10) {
-    return this.compressedResults.search(query, limit);
+    return this.compressedResults.search(escapeFts5Query(query), limit);
   }
 
   purgeOldCompressedResults(daysOld: number = 30) {
@@ -300,7 +301,7 @@ export class MemoryDatabase {
   }
 
   searchCompactionSummaries(query: string, limit: number = 10) {
-    return this.compaction.searchSummaries(query, limit);
+    return this.compaction.searchSummaries(escapeFts5Query(query), limit);
   }
 
   purgeOldCompactionSummaries(daysOld: number = 30) {
@@ -328,11 +329,11 @@ export class MemoryDatabase {
   }
 
   searchKeywords(query: string, limit: number = 10) {
-    return this.compaction.searchKeywords(query, limit);
+    return this.compaction.searchKeywords(escapeFts5Query(query), limit);
   }
 
   searchKeywordsByCategory(query: string, category: "file" | "decision" | "lesson", limit: number = 10) {
-    return this.compaction.searchKeywordsByCategory(query, category, limit);
+    return this.compaction.searchKeywordsByCategory(escapeFts5Query(query), category, limit);
   }
 
   getRecentKeywords(limit: number = 20) {
@@ -357,7 +358,7 @@ export class MemoryDatabase {
   }
 
   searchFailures(query: string, limit: number = 10) {
-    return this.failures.search(query, limit);
+    return this.failures.search(escapeFts5Query(query), limit);
   }
 
   getRecentFailures(limit: number = 20) {
@@ -398,7 +399,7 @@ export class MemoryDatabase {
   }
 
   searchDiagnostics(query: string, projectPath: string, limit: number = 10) {
-    return this.diagnostics.search(query, projectPath, limit);
+    return this.diagnostics.search(escapeFts5Query(query), projectPath, limit);
   }
 
   deleteDiagnosticsByFile(projectPath: string, filePath: string) {
@@ -440,7 +441,7 @@ export class MemoryDatabase {
   }
 
   searchDependencies(query: string, projectPath: string, limit: number = 10) {
-    return this.dependencies.search(query, projectPath, limit);
+    return this.dependencies.search(escapeFts5Query(query), projectPath, limit);
   }
 
   /** v14.1: Удаляет все зависимости для проекта */
@@ -475,7 +476,7 @@ export class MemoryDatabase {
   }
 
   searchUnused(query: string, projectPath: string, limit: number = 10) {
-    return this.unused.search(query, projectPath, limit);
+    return this.unused.search(escapeFts5Query(query), projectPath, limit);
   }
 
   /** v14.1: Удаляет все записи unused для проекта */
@@ -509,7 +510,7 @@ export class MemoryDatabase {
   }
 
   searchDuplicates(query: string, projectPath: string, limit: number = 10) {
-    return this.duplicates.search(query, projectPath, limit);
+    return this.duplicates.search(escapeFts5Query(query), projectPath, limit);
   }
 
   /** v14.1: Удаляет все дубликаты для проекта */
