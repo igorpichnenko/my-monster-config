@@ -12,5 +12,8 @@
     "igorpi-subagents": "file:igorpi-subagents",
     "pi-mcp-adapter": "^7.0.1",
     "igorpi-context-view": "file:igorpi-context-view"
+  },
+  "overrides": {
+    "tree-sitter": "0.25.0"
   }
 }
